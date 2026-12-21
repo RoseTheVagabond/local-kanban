@@ -5,6 +5,7 @@
   --pink: #ffd3dc;
   --yellow: #fff1a8;
   --green: #cdeec3;
+  --peach: #ffdcb8;
   --font: 'Patrick Hand', 'Comic Sans MS', 'Marker Felt', cursive;
   --font-title: 'Caveat', 'Comic Sans MS', 'Marker Felt', cursive;
   /* Uneven radii make a box look like it was drawn by hand rather than by a compass */
@@ -32,12 +33,12 @@ body {
 
 /* ---- header ---- */
 header, #board { position: relative; z-index: 1; }
-header { display: inline-block; margin-bottom: 1.5rem; transform: rotate(-1.5deg); }
+header { display: table; margin: 0 auto 1.5rem; transform: rotate(-1.5deg); } /* shrink-wrapped and centered */
 h1 { font-family: var(--font-title); font-size: 3.6rem; margin: 0; line-height: 1; }
 .underline { display: block; width: 100%; height: 16px; fill: none; stroke: #e0568a; stroke-width: 4; stroke-linecap: round; }
 
 /* ---- board ---- */
-#board { display: flex; gap: 1.6rem; align-items: flex-start; flex-wrap: wrap; }
+#board { display: flex; gap: 1.6rem; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
 
 .column {
   width: 310px; padding: .9rem; background: var(--blue);
@@ -45,8 +46,9 @@ h1 { font-family: var(--font-title); font-size: 3.6rem; margin: 0; line-height: 
   box-shadow: 5px 6px 0 var(--ink);
 }
 .column:nth-child(2) { background: var(--yellow); transform: rotate(.8deg); border-radius: var(--wobbly-2); }
-.column:nth-child(3) { background: var(--green);  transform: rotate(-.7deg); }
-.column:nth-child(4n+1) { transform: rotate(-.5deg); }
+.column:nth-child(3) { background: var(--peach);  transform: rotate(-.7deg); }
+.column:nth-child(4) { background: var(--green);  transform: rotate(.6deg); border-radius: var(--wobbly-2); }
+.column:nth-child(1) { transform: rotate(-.5deg); }
 
 .column h2 {
   font-family: var(--font-title); font-size: 2rem; margin: 0 0 .6rem; text-align: center;

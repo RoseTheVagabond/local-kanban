@@ -18,5 +18,13 @@ CREATE TABLE IF NOT EXISTS cards (
 -- Seed default columns only when the table is empty
 INSERT INTO columns (name, position)
 SELECT v.name, v.position
-FROM (VALUES ('To do', 0), ('In progress', 1), ('Done', 2)) AS v(name, position)
+FROM (VALUES ('To do', 0), ('In progress', 1), ('Waiting', 2), ('Done', 3)) AS v(name, position)
 WHERE NOT EXISTS (SELECT 1 FROM columns);
+
+-- Migration for databases created before 'Waiting' existed: slot it in at position 2
+-- and push 'Done' (and anything after) to the right. No-op once Waiting exists.
+UPDATE columns SET position = position + 1
+WHERE position >= 2 AND NOT EXISTS (SELECT 1 FROM columns WHERE name = 'Waiting');
+
+INSERT INTO columns (name, position)
+SELECT 'Waiting', 2 WHERE NOT EXISTS (SELECT 1 FROM columns WHERE name = 'Waiting');
