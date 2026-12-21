@@ -1,0 +1,28 @@
+# Compose describes a multi-container app: two "services" on one private network.
+services:
+  db:
+    image: postgres:16-alpine          # official image, pulled from Docker Hub
+    environment:
+      POSTGRES_USER: kanban
+      POSTGRES_PASSWORD: kanban
+      POSTGRES_DB: kanban
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # named volume: data survives container restarts
+    healthcheck:                          # lets the app wait until Postgres is really ready
+      test: ["CMD-SHELL", "pg_isready -U kanban"]
+      interval: 3s
+      retries: 10
+
+  app:
+    build: .                              # build an image from ./Dockerfile
+    ports:
+      - "3000:3000"                       # host:container -> http://localhost:3000
+    environment:
+      # "db" is the service name; Compose's internal DNS resolves it to the DB container
+      DATABASE_URL: postgres://kanban:kanban@db:5432/kanban
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
