@@ -1,18 +1,96 @@
+:root {
+  --ink: #2b2a33;
+  --paper: #fffdf6;
+  --blue: #bfe3f7;
+  --pink: #ffd3dc;
+  --yellow: #fff1a8;
+  --green: #cdeec3;
+  --font: 'Patrick Hand', 'Comic Sans MS', 'Marker Felt', cursive;
+  --font-title: 'Caveat', 'Comic Sans MS', 'Marker Felt', cursive;
+  /* Uneven radii make a box look like it was drawn by hand rather than by a compass */
+  --wobbly: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  --wobbly-2: 18px 225px 20px 255px / 255px 18px 225px 20px;
+}
 * { box-sizing: border-box; }
-body { font-family: system-ui, sans-serif; background: #eef1f5; margin: 0; padding: 1.5rem; color: #222; }
-h1 { margin-top: 0; }
-#board { display: flex; gap: 1rem; align-items: flex-start; }
-.column { background: #dfe3ea; border-radius: 8px; padding: .75rem; width: 300px; }
-.column h2 { font-size: 1rem; margin: 0 0 .75rem; display: flex; justify-content: space-between; }
-.cards { min-height: 40px; border-radius: 6px; transition: background .15s; }
-.column.over .cards { background: #cdd5e3; }
-.card { background: #fff; border-radius: 6px; padding: .6rem .7rem; margin-bottom: .5rem;
-        box-shadow: 0 1px 2px rgba(0,0,0,.15); cursor: grab; display: flex; justify-content: space-between; gap: .5rem; }
-.card.dragging { opacity: .4; }
-.card button { border: 0; background: none; cursor: pointer; color: #999; font-size: 1rem; }
-.card button:hover { color: #c00; }
-.add { display: flex; gap: .4rem; margin-top: .5rem; }
-.add input { flex: 1; padding: .4rem; border: 1px solid #bbb; border-radius: 4px; }
-.add button { padding: .4rem .7rem; border: 0; border-radius: 4px; background: #3b6fd4; color: #fff; cursor: pointer; }
+
+body {
+  margin: 0; min-height: 100vh; padding: 1.5rem 2rem 4rem;
+  font-family: var(--font); font-size: 1.15rem; color: var(--ink);
+  background-color: var(--paper);
+  /* notebook dot grid */
+  background-image: radial-gradient(circle, #c9c5b5 1.2px, transparent 1.4px);
+  background-size: 26px 26px;
+  position: relative; overflow-x: hidden;
+}
+
+/* ---- doodles ---- */
+.doodles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.d { position: absolute; fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.d:nth-child(odd)  { stroke: #e0568a; }
+.d:nth-child(3n)   { stroke: #3b8fd4; }
+.d:nth-child(4n)   { stroke: #e9a800; }
+
+/* ---- header ---- */
+header, #board { position: relative; z-index: 1; }
+header { display: inline-block; margin-bottom: 1.5rem; transform: rotate(-1.5deg); }
+h1 { font-family: var(--font-title); font-size: 3.6rem; margin: 0; line-height: 1; }
+.underline { display: block; width: 100%; height: 16px; fill: none; stroke: #e0568a; stroke-width: 4; stroke-linecap: round; }
+
+/* ---- board ---- */
+#board { display: flex; gap: 1.6rem; align-items: flex-start; flex-wrap: wrap; }
+
+.column {
+  width: 310px; padding: .9rem; background: var(--blue);
+  border: 3px solid var(--ink); border-radius: var(--wobbly);
+  box-shadow: 5px 6px 0 var(--ink);
+}
+.column:nth-child(2) { background: var(--yellow); transform: rotate(.8deg); border-radius: var(--wobbly-2); }
+.column:nth-child(3) { background: var(--green);  transform: rotate(-.7deg); }
+.column:nth-child(4n+1) { transform: rotate(-.5deg); }
+
+.column h2 {
+  font-family: var(--font-title); font-size: 2rem; margin: 0 0 .6rem; text-align: center;
+  text-decoration: underline wavy var(--ink) 2px; text-underline-offset: 6px;
+}
+
+.cards { min-height: 56px; padding: 2px; border-radius: 14px; border: 2.5px dashed transparent; transition: background .15s, border-color .15s; }
+.column.over .cards { background: rgba(255,255,255,.55); border-color: var(--ink); }
+
+/* ---- cards: little sticky notes ---- */
+.card {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem;
+  background: #fff; padding: .55rem .7rem; margin-bottom: .65rem; cursor: grab;
+  border: 2.5px solid var(--ink); border-radius: var(--wobbly-2);
+  box-shadow: 3px 4px 0 var(--ink);
+  transition: transform .12s;
+}
+.card:nth-child(3n+1) { transform: rotate(-1.2deg); }
+.card:nth-child(3n+2) { transform: rotate(.9deg); background: #fffbe0; }
+.card:nth-child(3n)   { transform: rotate(-.4deg); background: #ffeef2; }
+.card:hover { transform: rotate(0) scale(1.03); }
+.card.dragging { opacity: .45; transform: rotate(3deg); }
 .card span { flex: 1; word-break: break-word; }
-.card input { flex: 1; padding: .2rem; font: inherit; }
+.card input { flex: 1; min-width: 0; font: inherit; padding: .1rem .3rem; border: 2px dashed var(--ink); border-radius: 8px; background: #fff; }
+
+.card button {
+  border: 2px solid transparent; background: none; cursor: pointer; font: inherit; font-size: 1rem; color: var(--ink);
+  width: 1.7rem; height: 1.7rem; line-height: 1; border-radius: 50%; opacity: .5;
+}
+.card button:hover { opacity: 1; border-color: var(--ink); background: var(--pink); }
+
+/* ---- add form ---- */
+.add { display: flex; gap: .45rem; margin-top: .4rem; }
+.add input {
+  flex: 1; min-width: 0; font: inherit; padding: .4rem .6rem; background: #fff;
+  border: 2.5px solid var(--ink); border-radius: var(--wobbly);
+}
+.add input:focus { outline: none; box-shadow: 0 0 0 3px rgba(224,86,138,.45); }
+.add button {
+  font: inherit; font-weight: bold; padding: .35rem .9rem; cursor: pointer; color: var(--ink);
+  background: var(--pink); border: 2.5px solid var(--ink); border-radius: var(--wobbly-2);
+  box-shadow: 2px 3px 0 var(--ink); transition: transform .08s, box-shadow .08s;
+}
+.add button:hover { transform: translate(-1px,-1px) rotate(-2deg); box-shadow: 3px 4px 0 var(--ink); }
+.add button:active { transform: translate(2px,3px); box-shadow: 0 0 0 var(--ink); }
+
+@media (max-width: 700px) { .column { width: 100%; } .d { opacity: .3; } }
