@@ -71,6 +71,28 @@ function renderCard(card) {
 
   const title = document.createElement('span');
   title.textContent = card.title;
+  // Double-click the title to edit it inline; Enter or blur saves, Escape cancels
+  title.addEventListener('dblclick', () => {
+    const input = document.createElement('input');
+    input.value = card.title;
+    let done = false;
+    const finish = async (save) => {
+      if (done) return;
+      done = true;
+      if (save && input.value.trim() && input.value !== card.title) {
+        await api(`/api/cards/${card.id}`, 'PATCH', { title: input.value.trim() });
+      }
+      load();
+    };
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') finish(true);
+      if (e.key === 'Escape') finish(false);
+    });
+    input.addEventListener('blur', () => finish(true));
+    el.draggable = false;               // otherwise you can't select text inside the input
+    title.replaceWith(input);
+    input.focus();
+  });
   const del = document.createElement('button');
   del.textContent = '✕';
   del.title = 'Delete';

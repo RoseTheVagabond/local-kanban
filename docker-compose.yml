@@ -3,23 +3,25 @@ services:
   db:
     image: postgres:16-alpine          # official image, pulled from Docker Hub
     environment:
-      POSTGRES_USER: kanban
-      POSTGRES_PASSWORD: kanban
-      POSTGRES_DB: kanban
+      # ${VAR} values are read from the .env file next to this compose file
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - pgdata:/var/lib/postgresql/data   # named volume: data survives container restarts
     healthcheck:                          # lets the app wait until Postgres is really ready
-      test: ["CMD-SHELL", "pg_isready -U kanban"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 3s
       retries: 10
 
   app:
     build: .                              # build an image from ./Dockerfile
+    restart: unless-stopped
     ports:
       - "3000:3000"                       # host:container -> http://localhost:3000
     environment:
       # "db" is the service name; Compose's internal DNS resolves it to the DB container
-      DATABASE_URL: postgres://kanban:kanban@db:5432/kanban
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     depends_on:
       db:
         condition: service_healthy
