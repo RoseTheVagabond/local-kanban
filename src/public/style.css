@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; background: #eef1f5; margin: 0; padding: 1.5rem; color: #222; }
+h1 { margin-top: 0; }
+#board { display: flex; gap: 1rem; align-items: flex-start; }
+.column { background: #dfe3ea; border-radius: 8px; padding: .75rem; width: 300px; }
+.column h2 { font-size: 1rem; margin: 0 0 .75rem; display: flex; justify-content: space-between; }
+.cards { min-height: 40px; border-radius: 6px; transition: background .15s; }
+.column.over .cards { background: #cdd5e3; }
+.card { background: #fff; border-radius: 6px; padding: .6rem .7rem; margin-bottom: .5rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,.15); cursor: grab; display: flex; justify-content: space-between; gap: .5rem; }
+.card.dragging { opacity: .4; }
+.card button { border: 0; background: none; cursor: pointer; color: #999; font-size: 1rem; }
+.card button:hover { color: #c00; }
+.add { display: flex; gap: .4rem; margin-top: .5rem; }
+.add input { flex: 1; padding: .4rem; border: 1px solid #bbb; border-radius: 4px; }
+.add button { padding: .4rem .7rem; border: 0; border-radius: 4px; background: #3b6fd4; color: #fff; cursor: pointer; }
